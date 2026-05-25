@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>EAU TÉMOIN — Lis ton eau, lis ta nature</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #00c2d4; --vert: #1a7a4a; --vert-clair: #2ecc71;
+  --orange: #e67e22; --rouge: #c0392b; --or: #f0c040;
+  --bleu-vif: #1e7fc4; --blanc: #f4f9ff; --gris: #8fa3b1;
+  --marine: #0a4f8c; --marine-clair: #1a7fbc; --turquoise: #00b4d8;
+  --sable: #d4a96a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #0a0e14; color: var(--blanc); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,194,212,0.07) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(26,122,74,0.05) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 90%, rgba(10,79,140,0.06) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+.container { position: relative; z-index: 1; max-width: 460px; margin: 0 auto; padding: 16px 16px 80px; }
+
+/* HEADER */
+.header { text-align: center; padding: 24px 0 20px; }
+.logo { font-size: 2.8rem; display: block; animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+.header h1 {
+  font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900;
+  background: linear-gradient(135deg,#fff,var(--cyan),var(--or));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1; margin-bottom: 5px;
+}
+.tagline { font-size: 0.75rem; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; }
+
+/* COMPTEUR */
+.counter-band {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(0,194,212,0.06); border: 1px solid rgba(0,194,212,0.15);
+  border-radius: 10px; padding: 7px 14px; margin-bottom: 16px; font-size: 0.72rem; color: var(--gris);
+}
+.counter-band strong { color: var(--cyan); font-size: 0.9rem; }
+
+/* ÉTAPES */
+.steps { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 20px; }
+.step-dot {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+  background: rgba(255,255,255,0.07); color: var(--gris);
+  border: 2px solid rgba(255,255,255,0.1); transition: all 0.3s;
+}
+.step-dot.active { background: var(--cyan); color: #0a0e14; border-color: var(--cyan); }
+.step-dot.done { background: var(--vert); color: white; border-color: var(--vert); }
+.step-line { flex: 1; height: 2px; background: rgba(255,255,255,0.08); max-width: 50px; transition: background 0.3s; }
+.step-line.done { background: var(--vert); }
+
+/* CARTE */
+.card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 20px 16px; margin-bottom: 16px;
+  display: none; animation: fadeUp 0.4s ease;
+}
+.card.visible { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.card-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* BOUTONS SÉLECTIONNABLES */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sel-btn {
+  background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 16px 10px; cursor: pointer;
+  text-align: center; transition: all 0.25s; color: var(--blanc);
+}
+.sel-btn:hover { transform: translateY(-2px); }
+.sel-btn .s-icon { font-size: 2rem; margin-bottom: 7px; display: block; }
+.sel-btn .s-name { font-size: 0.85rem; font-weight: 800; margin-bottom: 4px; }
+.sel-btn .s-desc { font-size: 0.67rem; color: var(--gris); line-height: 1.35; }
+.sel-btn .s-badge { display: inline-block; margin-top: 7px; font-size: 0.58rem; font-weight: 700; letter-spacing: 1px; padding: 2px 9px; border-radius: 20px; text-transform: uppercase; }
+.sel-cyan.selected { border-color: var(--cyan); background: rgba(0,194,212,0.12); }
+.sel-vert.selected { border-color: var(--vert-clair); background: rgba(46,204,113,0.12); }
+
+/* PARAM */
+.param-block { margin-bottom: 18px; }
+.param-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--cyan); margin-bottom: 4px; }
+.param-desc { font-size: 0.7rem; color: var(--gris); margin-bottom: 8px; font-style: italic; }
+.param-marine { color: var(--turquoise) !important; }
+
+/* SLIDER */
+input[type=range] { -webkit-appearance:none; width:100%; height:6px; border-radius:3px; background:rgba(255,255,255,0.12); outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,var(--cyan),var(--bleu-vif)); border:3px solid white; box-shadow:0 2px 10px rgba(0,194,212,0.4); cursor:pointer; }
+.slider-labels { display:flex; justify-content:space-between; font-size:0.6rem; color:var(--gris); margin-top:3px; }
+.slider-value { text-align:center; font-size:1.2rem; font-weight:800; color:white; margin-top:2px; }
+
+/* SELECT */
+select { width:100%; padding:11px 14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:12px; color:white; font-size:0.88rem; font-family:'Nunito',sans-serif; outline:none; cursor:pointer; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300c2d4' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
+select option { background:#0a1520; color:white; }
+
+/* CHOIX VISUELS */
+.vis-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.vis-choice { background:rgba(255,255,255,0.04); border:2px solid rgba(255,255,255,0.1); border-radius:12px; padding:11px 8px; cursor:pointer; text-align:center; transition:all 0.25s; }
+.vis-choice .v-icon { font-size:1.7rem; margin-bottom:4px; display:block; }
+.vis-choice .v-label { font-size:0.78rem; font-weight:700; color:var(--blanc); }
+.vis-choice .v-sub { font-size:0.63rem; color:var(--gris); margin-top:2px; line-height:1.3; }
+.vis-choice:hover { transform:translateY(-2px); }
+.vis-choice.sel-ok { border-color:var(--vert-clair); background:rgba(46,204,113,0.1); }
+.vis-choice.sel-warn { border-color:var(--orange); background:rgba(230,126,34,0.1); }
+.vis-choice.sel-bad { border-color:var(--rouge); background:rgba(192,57,43,0.1); }
+
+/* SOURCE GRID — 6 sources dont marine */
+.eco-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.eco-btn { background:rgba(255,255,255,0.05); border:2px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px 6px; cursor:pointer; text-align:center; transition:all 0.25s; font-size:0.75rem; font-weight:700; color:var(--gris); }
+.eco-btn .eco-icon { font-size:1.5rem; margin-bottom:4px; display:block; }
+.eco-btn:hover { transform:translateY(-2px); }
+.eco-btn.eco-selected { border-color:var(--cyan); background:rgba(0,194,212,0.12); color:white; }
+.eco-btn.eco-marine.eco-selected { border-color:var(--turquoise); background:rgba(0,180,216,0.15); }
+
+/* BADGE MARINE */
+.badge-marine {
+  display: inline-block; font-size: 0.58rem; font-weight: 800; letter-spacing: 1px;
+  padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+  background: rgba(0,180,216,0.2); color: var(--turquoise); border: 1px solid var(--turquoise);
+  margin-bottom: 10px;
+}
+
+/* MODULE MARINE — section conditionnelle */
+#marine-expert-section { display: none; }
+#marine-expert-section.visible { display: block; }
+
+/* BOUTON ACTION */
+.btn-action { width:100%; padding:15px; border:none; border-radius:14px; color:white; font-size:0.95rem; font-weight:800; font-family:'Nunito',sans-serif; letter-spacing:1px; cursor:pointer; text-transform:uppercase; transition:all 0.3s; margin-bottom:12px; display:none; }
+.btn-action.visible { display:block; }
+.btn-cyan { background:linear-gradient(135deg,var(--cyan),var(--bleu-vif)); box-shadow:0 4px 20px rgba(0,194,212,0.3); }
+.btn-vert { background:linear-gradient(135deg,var(--vert),var(--vert-clair)); box-shadow:0 4px 20px rgba(46,204,113,0.3); }
+.btn-marine { background:linear-gradient(135deg,var(--marine),var(--marine-clair)); box-shadow:0 4px 20px rgba(10,79,140,0.4); }
+.btn-action:hover { transform:translateY(-2px); filter:brightness(1.1); }
+
+/* LOADING */
+.loading { display:none; text-align:center; padding:28px; color:var(--cyan); }
+.spinner { width:36px; height:36px; border:3px solid rgba(0,194,212,0.2); border-top-color:var(--cyan); border-radius:50%; margin:0 auto 10px; animation:spin 0.8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* RÉSULTAT */
+#resultat { display:none; animation:fadeUp 0.5s ease; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,rgba(0,194,212,0.3),transparent); margin:16px 0; }
+.score-card { border-radius:18px; padding:22px 18px; margin-bottom:14px; text-align:center; }
+.mode-tag { display:inline-block; font-size:0.6rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:3px 10px; border-radius:20px; margin-bottom:6px; background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.65); }
+.eco-tag { display:inline-block; font-size:0.6rem; font-weight:700; padding:3px 10px; border-radius:20px; margin-bottom:10px; margin-left:5px; background:rgba(0,194,212,0.15); color:var(--cyan); }
+.eco-tag.marine { background:rgba(0,180,216,0.2); color:var(--turquoise); border: 1px solid rgba(0,180,216,0.3); }
+.score-emoji { font-size:3.2rem; display:block; margin-bottom:5px; animation:bounce 0.6s ease; }
+@keyframes bounce { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.score-label { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:900; }
+.score-num { font-size:2.6rem; font-weight:900; font-family:'Playfair Display',serif; line-height:1; }
+.score-sub { font-size:0.65rem; opacity:0.65; text-transform:uppercase; letter-spacing:2px; margin-top:3px; }
+.jauge-wrap { background:rgba(0,0,0,0.2); border-radius:8px; height:11px; margin:12px 0 5px; overflow:hidden; }
+.jauge-bar { height:100%; border-radius:8px; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); background:linear-gradient(90deg,var(--rouge),var(--orange),var(--or),var(--vert-clair)); }
+.jauge-bar.marine { background:linear-gradient(90deg,var(--rouge),var(--orange),var(--turquoise),var(--marine-clair)); }
+.score-excellent { background:linear-gradient(135deg,rgba(26,122,74,0.4),rgba(46,204,113,0.15)); border:1px solid rgba(46,204,113,0.3); }
+.score-bon { background:linear-gradient(135deg,rgba(0,194,212,0.25),rgba(30,127,196,0.15)); border:1px solid rgba(0,194,212,0.3); }
+.score-moyen { background:linear-gradient(135deg,rgba(230,126,34,0.3),rgba(240,192,64,0.1)); border:1px solid rgba(230,126,34,0.3); }
+.score-mauvais { background:linear-gradient(135deg,rgba(192,57,43,0.4),rgba(230,126,34,0.15)); border:1px solid rgba(192,57,43,0.3); }
+.details-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.detail-item { background:rgba(255,255,255,0.05); border-radius:11px; padding:10px; text-align:center; }
+.detail-item .d-emoji { font-size:1.2rem; }
+.detail-item .d-label { font-size:0.58rem; color:var(--gris); text-transform:uppercase; letter-spacing:1px; margin:3px 0 2px; }
+.detail-item .d-val { font-size:0.78rem; font-weight:700; }
+.detail-item .d-status { font-size:0.62rem; margin-top:2px; }
+.bio-card { background:rgba(255,255,255,0.04); border-left:4px solid var(--cyan); border-radius:0 12px 12px 0; padding:13px 14px; margin-bottom:11px; font-size:0.83rem; line-height:1.6; }
+.bio-card.marine { border-left-color: var(--turquoise); }
+.bio-card .bio-titre { font-weight:800; color:var(--cyan); margin-bottom:5px; font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; }
+.bio-card.marine .bio-titre { color: var(--turquoise); }
+.conseil-card { background:rgba(240,192,64,0.07); border:1px solid rgba(240,192,64,0.22); border-radius:12px; padding:13px 14px; margin-bottom:11px; font-size:0.82rem; line-height:1.6; }
+.conseil-card .c-titre { color:var(--or); font-weight:800; font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+/* NOTE DE PRÉCISION — toujours visible en mode visuel */
+.precision-note { background:rgba(255,255,255,0.04); border-radius:10px; padding:9px 13px; font-size:0.7rem; color:var(--gris); margin-bottom:11px; line-height:1.5; font-style:italic; }
+.chaine-card {
+  background: rgba(0,180,216,0.05); border: 1px solid rgba(0,180,216,0.2);
+  border-radius: 12px; padding: 13px 14px; margin-bottom: 11px; font-size: 0.82rem; line-height: 1.6;
+}
+.chaine-card .ch-titre { color: var(--turquoise); font-weight: 800; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.share-section { text-align:center; margin-bottom:12px; }
+.share-titre { font-size:0.68rem; color:var(--gris); text-transform:uppercase; letter-spacing:2px; margin-bottom:9px; }
+.share-btns { display:flex; gap:10px; justify-content:center; }
+.btn-share { flex:1; max-width:150px; padding:11px 8px; border:none; border-radius:12px; font-size:0.8rem; font-weight:800; cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:5px; }
+.btn-wa { background:#25D366; color:white; }
+.btn-fb { background:#1877F2; color:white; }
+.btn-share:hover { transform:translateY(-2px); filter:brightness(1.1); }
+.btn-reset { width:100%; margin-top:10px; padding:13px; background:transparent; border:1px solid rgba(255,255,255,0.14); border-radius:12px; color:var(--gris); font-size:0.85rem; cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.2s; }
+.btn-reset:hover { border-color:var(--cyan); color:var(--cyan); }
+.footer { text-align:center; padding:20px 0 4px; font-size:0.66rem; color:rgba(143,163,177,0.45); line-height:1.8; }
+.footer strong { color:var(--cyan); opacity:0.7; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="logo">💧</span>
+    <h1>EAU TÉMOIN</h1>
+    <p class="tagline">Lis ton eau · Lis ta nature</p>
+  </div>
+
+  <!-- COMPTEUR DE TESTS -->
+  <div class="counter-band">
+    🧪 Tests réalisés aujourd'hui&nbsp;: <strong id="test-count">0</strong>
+    &nbsp;·&nbsp; Total session : <strong id="test-total">0</strong>
+  </div>
+
+  <!-- INDICATEUR -->
+  <div class="steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+  </div>
+
+  <!-- ══════════════════════
+       ÉTAPE 1 — CHOIX DU MODE
+       ══════════════════════ -->
+  <div class="card visible" id="step1">
+    <div class="card-title" style="color:var(--or);">⚙️ Étape 1 — Comment vas-tu analyser ton eau ?</div>
+    <div class="grid2">
+
+      <div class="sel-btn sel-cyan" onclick="selMode('expert',this)">
+        <span class="s-icon">🔬</span>
+        <div class="s-name">Avec matériel</div>
+        <div class="s-desc">Tu as un pH-mètre, turbidimètre ou thermomètre</div>
+        <span class="s-badge" style="background:rgba(0,194,212,0.2);color:var(--cyan);border:1px solid var(--cyan);">Résultat précis</span>
+      </div>
+
+      <div class="sel-btn sel-vert" onclick="selMode('visuel',this)">
+        <span class="s-icon">👁️</span>
+        <div class="s-name">Sans matériel</div>
+        <div class="s-desc">Tu observes avec tes yeux et ton nez uniquement</div>
+        <span class="s-badge" style="background:rgba(46,204,113,0.2);color:var(--vert-clair);border:1px solid var(--vert-clair);">Accessible à tous</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       ÉTAPE 2A — MODE EXPERT
+       ══════════════════════════════ -->
+  <div class="card" id="step2-expert">
+    <div class="card-title" style="color:var(--cyan);">🔬 Étape 2 — Entrez vos mesures terrain</div>
+
+    <!-- SOURCE — aussi en mode expert (correction du bug) -->
+    <div class="param-block">
+      <div class="param-label">📍 D'où vient cette eau ?</div>
+      <div class="param-desc">Nécessaire pour un message biodiversité adapté</div>
+      <div class="eco-grid">
+        <div class="eco-btn" id="exp-fleuve" onclick="selSourceExpert('fleuve',this)"><span class="eco-icon">🏞️</span>Fleuve</div>
+        <div class="eco-btn" id="exp-puits" onclick="selSourceExpert('puits',this)"><span class="eco-icon">🪣</span>Puits</div>
+        <div class="eco-btn" id="exp-source" onclick="selSourceExpert('source',this)"><span class="eco-icon">⛲</span>Source</div>
+        <div class="eco-btn" id="exp-robinet" onclick="selSourceExpert('robinet',this)"><span class="eco-icon">🚰</span>Robinet</div>
+        <div class="eco-btn eco-marine" id="exp-estuaire" onclick="selSourceExpert('estuaire',this)"><span class="eco-icon">🌊</span>Estuaire</div>
+        <div class="eco-btn eco-marine" id="exp-mer" onclick="selSourceExpert('mer',this)"><span class="eco-icon">🐟</span>Côte/Mer</div>
+      </div>
+    </div>
+
+    <!-- PARAMÈTRES STANDARD -->
+    <div id="params-standard">
+      <div class="param-block">
+        <div class="param-label">🌊 Turbidité (NTU)</div>
+        <div class="param-desc">Valeur lue sur votre turbidimètre de terrain</div>
+        <input type="range" id="e-turb" min="0" max="100" step="1" value="5"
+          oninput="document.getElementById('e-turb-val').textContent=this.value+' NTU'">
+        <div class="slider-labels"><span>0 NTU (clair)</span><span>≤5 ✓ OMS</span><span>100 NTU</span></div>
+        <div class="slider-value" id="e-turb-val">5 NTU</div>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label">👃 Odeur</div>
+        <div class="param-desc">Sentez directement au-dessus du récipient</div>
+        <select id="e-odeur">
+          <option value="">— Sélectionner —</option>
+          <option value="1">✅ Aucune odeur — eau neutre</option>
+          <option value="2">🌿 Légère odeur de terre / végétation</option>
+          <option value="3">🐟 Odeur de poisson ou vase</option>
+          <option value="4">⚠️ Odeur chimique, d'égout ou de soufre</option>
+        </select>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label">⚗️ pH mesuré</div>
+        <div class="param-desc" id="ph-desc">Lecture pH-mètre ou bandelette (OMS : 6,5 – 8,5)</div>
+        <input type="range" id="e-ph" min="4" max="9" step="0.1" value="7"
+          oninput="document.getElementById('e-ph-val').textContent=parseFloat(this.value).toFixed(1)">
+        <div class="slider-labels"><span>4 (acide)</span><span id="ph-ref-label">6,5–8,5 ✓</span><span>9 (basique)</span></div>
+        <div class="slider-value" id="e-ph-val">7.0</div>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label">🌡️ Température (°C)</div>
+        <div class="param-desc">Thermomètre immergé 30 secondes (OMS : ≤ 30°C)</div>
+        <input type="range" id="e-temp" min="15" max="42" step="1" value="26"
+          oninput="document.getElementById('e-temp-val').textContent=this.value+'°C'">
+        <div class="slider-labels"><span>15°C</span><span>25–30°C ✓</span><span>42°C</span></div>
+        <div class="slider-value" id="e-temp-val">26°C</div>
+      </div>
+    </div>
+
+    <!-- PARAMÈTRES SUPPLÉMENTAIRES — EAU MARINE/ESTUAIRE -->
+    <div id="marine-expert-section">
+      <div style="margin-bottom:12px;">
+        <span class="badge-marine">🌊 Paramètres eau marine / côtière</span>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label param-marine">🧂 Salinité (‰ ou PSU)</div>
+        <div class="param-desc">Réfractomètre ou conductimètre — Mer ouverte ≈ 35‰, Estuaire 0,5–25‰</div>
+        <input type="range" id="e-salinite" min="0" max="40" step="0.5" value="20"
+          oninput="document.getElementById('e-sal-val').textContent=parseFloat(this.value).toFixed(1)+'‰'">
+        <div class="slider-labels"><span>0 (eau douce)</span><span>35‰ mer</span><span>40‰</span></div>
+        <div class="slider-value" id="e-sal-val">20.0‰</div>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label param-marine">🌡️ Température surface (°C)</div>
+        <div class="param-desc">Référence Atlantique Congo : 24–28°C (normal)</div>
+        <input type="range" id="e-temp-mer" min="18" max="38" step="0.5" value="26"
+          oninput="document.getElementById('e-temp-mer-val').textContent=parseFloat(this.value).toFixed(1)+'°C'">
+        <div class="slider-labels"><span>18°C</span><span>24–28°C ✓</span><span>38°C</span></div>
+        <div class="slider-value" id="e-temp-mer-val">26.0°C</div>
+      </div>
+
+      <div class="param-block">
+        <div class="param-label param-marine">🐚 Présence de mousses/algues anormales ?</div>
+        <select id="e-algues">
+          <option value="">— Sélectionner —</option>
+          <option value="1">✅ Aucune — eau normale</option>
+          <option value="2">🟡 Légère mousse de surface — à surveiller</option>
+          <option value="3">🟠 Tapis d'algues vertes ou brunes — eutrophisation</option>
+          <option value="4">🔴 Eau colorée rouge/marron (bloom algal)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       ÉTAPE 2B — MODE VISUEL
+       ══════════════════════════════ -->
+  <div class="card" id="step2-visuel">
+    <div class="card-title" style="color:var(--vert-clair);">👁️ Étape 2 — Observe et réponds</div>
+
+    <!-- SOURCE — avec marine inclus -->
+    <div class="param-block">
+      <div class="param-label">📍 D'où vient cette eau ?</div>
+      <div class="eco-grid">
+        <div class="eco-btn" id="eco-fleuve" onclick="selSource('fleuve',this)"><span class="eco-icon">🏞️</span>Fleuve</div>
+        <div class="eco-btn" id="eco-puits" onclick="selSource('puits',this)"><span class="eco-icon">🪣</span>Puits</div>
+        <div class="eco-btn" id="eco-source" onclick="selSource('source',this)"><span class="eco-icon">⛲</span>Source</div>
+        <div class="eco-btn" id="eco-robinet" onclick="selSource('robinet',this)"><span class="eco-icon">🚰</span>Robinet</div>
+        <div class="eco-btn eco-marine" id="eco-estuaire" onclick="selSource('estuaire',this)"><span class="eco-icon">🌊</span>Estuaire</div>
+        <div class="eco-btn eco-marine" id="eco-mer" onclick="selSource('mer',this)"><span class="eco-icon">🐟</span>Côte/Mer</div>
+      </div>
+    </div>
+
+    <!-- CLARTÉ -->
+    <div class="param-block">
+      <div class="param-label" id="v-clarte-titre">🌊 Comment est la clarté de l'eau ?</div>
+      <div class="vis-grid">
+        <div class="vis-choice" onclick="selVis('clarte','1',this,'ok')"><span class="v-icon">💎</span><div class="v-label">Très claire</div><div class="v-sub">On voit le fond</div></div>
+        <div class="vis-choice" onclick="selVis('clarte','2',this,'ok')"><span class="v-icon">🥛</span><div class="v-label">Légèrement trouble</div><div class="v-sub">Léger voile</div></div>
+        <div class="vis-choice" onclick="selVis('clarte','3',this,'warn')"><span class="v-icon">☁️</span><div class="v-label">Trouble</div><div class="v-sub">Fond invisible</div></div>
+        <div class="vis-choice" onclick="selVis('clarte','4',this,'bad')"><span class="v-icon">🟤</span><div class="v-label">Très trouble</div><div class="v-sub">Colorée ou boueuse</div></div>
+      </div>
+    </div>
+
+    <!-- ODEUR VISUEL — adaptée selon source -->
+    <div class="param-block">
+      <div class="param-label" id="v-odeur-titre">👃 Est-ce que l'eau sent quelque chose ?</div>
+      <div class="vis-grid" id="v-odeur-grid">
+        <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune odeur</div><div class="v-sub">Eau neutre</div></div>
+        <div class="vis-choice" onclick="selVis('odeur','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Légère odeur</div><div class="v-sub">Terre ou végétation</div></div>
+        <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🐟</span><div class="v-label">Odeur de vase</div><div class="v-sub">Poisson ou marécage</div></div>
+        <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur forte</div><div class="v-sub">Chimique ou égout</div></div>
+      </div>
+    </div>
+
+    <!-- DÉPÔT -->
+    <div class="param-block" id="v-depot-block">
+      <div class="param-label">🫙 Y a-t-il un dépôt au fond du récipient ?</div>
+      <div class="vis-grid">
+        <div class="vis-choice" onclick="selVis('depot','1',this,'ok')"><span class="v-icon">🫙</span><div class="v-label">Aucun dépôt</div><div class="v-sub">Fond propre</div></div>
+        <div class="vis-choice" onclick="selVis('depot','2',this,'warn')"><span class="v-icon">🌫️</span><div class="v-label">Léger dépôt</div><div class="v-sub">Fine couche</div></div>
+        <div class="vis-choice" onclick="selVis('depot','3',this,'warn')"><span class="v-icon">🪨</span><div class="v-label">Dépôt visible</div><div class="v-sub">Sédiments clairs</div></div>
+        <div class="vis-choice" onclick="selVis('depot','4',this,'bad')"><span class="v-icon">💀</span><div class="v-label">Gros dépôt</div><div class="v-sub">Sédiments sombres</div></div>
+      </div>
+    </div>
+
+    <!-- COULEUR -->
+    <div class="param-block">
+      <div class="param-label" id="v-couleur-titre">🎨 Quelle est la couleur de l'eau ?</div>
+      <div class="vis-grid" id="v-couleur-grid">
+        <div class="vis-choice" onclick="selVis('couleur','1',this,'ok')"><span class="v-icon">🔵</span><div class="v-label">Incolore / Bleu clair</div><div class="v-sub">Transparente</div></div>
+        <div class="vis-choice" onclick="selVis('couleur','2',this,'ok')"><span class="v-icon">🟡</span><div class="v-label">Légèrement jaune</div><div class="v-sub">Teinte dorée</div></div>
+        <div class="vis-choice" onclick="selVis('couleur','3',this,'warn')"><span class="v-icon">🟠</span><div class="v-label">Rouille / Orange</div><div class="v-sub">Couleur fer</div></div>
+        <div class="vis-choice" onclick="selVis('couleur','4',this,'bad')"><span class="v-icon">🟤</span><div class="v-label">Marron / Noire</div><div class="v-sub">Très colorée</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION SPÉCIFIQUE EAU MARINE (mode visuel) -->
+    <div id="marine-visuel-section" style="display:none;">
+      <div style="margin-bottom:12px; margin-top:4px;">
+        <span class="badge-marine">🌊 Questions spécifiques eau marine / côtière</span>
+      </div>
+      <div class="param-block">
+        <div class="param-label param-marine">🐚 Y a-t-il des algues ou mousses à la surface ?</div>
+        <div class="vis-grid">
+          <div class="vis-choice" onclick="selVis('algues','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune</div><div class="v-sub">Eau normale</div></div>
+          <div class="vis-choice" onclick="selVis('algues','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Légères algues</div><div class="v-sub">Normal en côtier</div></div>
+          <div class="vis-choice" onclick="selVis('algues','3',this,'warn')"><span class="v-icon">🟢</span><div class="v-label">Tapis d'algues</div><div class="v-sub">Eutrophisation</div></div>
+          <div class="vis-choice" onclick="selVis('algues','4',this,'bad')"><span class="v-icon">🔴</span><div class="v-label">Eau rouge/marron</div><div class="v-sub">Bloom algal</div></div>
+        </div>
+      </div>
+      <div class="param-block">
+        <div class="param-label param-marine">🐠 Vois-tu des animaux marins ou des déchets ?</div>
+        <div class="vis-grid">
+          <div class="vis-choice" onclick="selVis('faune','1',this,'ok')"><span class="v-icon">🐠</span><div class="v-label">Poissons visibles</div><div class="v-sub">Bonne santé</div></div>
+          <div class="vis-choice" onclick="selVis('faune','2',this,'ok')"><span class="v-icon">🦀</span><div class="v-label">Crustacés / crabes</div><div class="v-sub">Zone active</div></div>
+          <div class="vis-choice" onclick="selVis('faune','3',this,'warn')"><span class="v-icon">🛢️</span><div class="v-label">Déchets plastiques</div><div class="v-sub">Pollution visible</div></div>
+          <div class="vis-choice" onclick="selVis('faune','4',this,'bad')"><span class="v-icon">💀</span><div class="v-label">Poissons morts</div><div class="v-sub">Urgence</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOUTONS ANALYSER -->
+  <button class="btn-action btn-cyan" id="btn-expert-go" onclick="analyserExpert()">🔬 Analyser mes mesures</button>
+  <button class="btn-action btn-vert" id="btn-visuel-go" onclick="analyserVisuel()">👁️ Voir le diagnostic</button>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading"><div class="spinner"></div>Analyse en cours...</div>
+
+  <!-- RÉSULTAT -->
+  <div id="resultat">
+    <div class="divider"></div>
+    <div class="score-card" id="score-card">
+      <span class="mode-tag" id="mode-tag"></span><span class="eco-tag" id="eco-tag"></span>
+      <span class="score-emoji" id="score-emoji"></span>
+      <div class="score-label" id="score-label"></div>
+      <div class="score-num" id="score-num"></div>
+      <div class="score-sub" id="score-sub">Score santé environnementale / 100</div>
+      <div class="jauge-wrap"><div class="jauge-bar" id="jauge-bar" style="width:0%"></div></div>
+    </div>
+    <div class="details-grid" id="details-grid"></div>
+    <div class="precision-note" id="precision-note" style="display:none;"></div>
+    <div class="bio-card" id="bio-card"><div class="bio-titre" id="bio-titre">🌿 Ce que ton eau dit à la biodiversité</div><div id="bio-message"></div></div>
+    <div class="chaine-card" id="chaine-card" style="display:none;">
+      <div class="ch-titre">🔗 Connexion fleuve → mer</div>
+      <div id="chaine-message"></div>
+    </div>
+    <div class="conseil-card"><div class="c-titre">💡 Ce que tu peux faire</div><div id="conseil-message"></div></div>
+    <div class="share-section">
+      <div class="share-titre">Partage ce résultat</div>
+      <div class="share-btns">
+        <button class="btn-share btn-wa" onclick="partagerWA()">📱 WhatsApp</button>
+        <button class="btn-share btn-fb" onclick="partagerFB()">📘 Facebook</button>
+      </div>
+    </div>
+    <button class="btn-reset" onclick="reinitialiser()">↩ Tester une autre eau</button>
+  </div>
+
+  <div class="footer">
+    <strong>EAU TÉMOIN</strong> — Sensibilisation environnementale<br>
+    Richard Moukoko Kiyama · Expert traitement de l'eau<br>
+    Renatura Congo / Ambassade de France 2026<br>
+    📞 064 064 054 · richardmoukoko1@gmail.com
+  </div>
+</div>
+
+<script>
+// ══ ÉTAT ══
+let modeChoisi = null;
+let sourceChoisie = null;
+let sourceExpert = null;
+let visuel = { clarte: null, odeur: null, depot: null, couleur: null, algues: null, faune: null };
+let testCount = 0;
+let testTotal = 0;
+const SOURCES_MARINES = ['estuaire', 'mer'];
+
+// ══ COMPTEUR ══
+function incrementCounter() {
+  testCount++; testTotal++;
+  document.getElementById('test-count').textContent = testCount;
+  document.getElementById('test-total').textContent = testTotal;
+}
+
+// ══ ÉTAPE 1 — MODE ══
+function selMode(mode, el) {
+  modeChoisi = mode;
+  document.querySelectorAll('#step1 .sel-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  setDot(1,'done'); setDot(2,'active'); setLine(1,'done');
+  // reset source
+  sourceChoisie = null; sourceExpert = null;
+
+  setTimeout(() => {
+    if (mode === 'expert') {
+      document.getElementById('step2-expert').classList.add('visible');
+      document.getElementById('step2-visuel').classList.remove('visible');
+      document.getElementById('btn-expert-go').classList.add('visible');
+      document.getElementById('btn-visuel-go').classList.remove('visible');
+      document.getElementById('step2-expert').scrollIntoView({behavior:'smooth',block:'nearest'});
+    } else {
+      document.getElementById('step2-visuel').classList.add('visible');
+      document.getElementById('step2-expert').classList.remove('visible');
+      document.getElementById('btn-visuel-go').classList.add('visible');
+      document.getElementById('btn-expert-go').classList.remove('visible');
+      document.getElementById('step2-visuel').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+  }, 300);
+}
+
+// ══ SOURCE EXPERT (correction bug : source sélectionnable en mode expert) ══
+function selSourceExpert(source, el) {
+  sourceExpert = source;
+  document.querySelectorAll('#step2-expert .eco-btn').forEach(b => b.classList.remove('eco-selected'));
+  el.classList.add('eco-selected');
+
+  const marin = SOURCES_MARINES.includes(source);
+  document.getElementById('marine-expert-section').style.display = marin ? 'block' : 'none';
+
+  // Adapter les labels pH selon contexte
+  if (marin) {
+    document.getElementById('ph-desc').textContent = 'pH-mètre — Référence mer saine : 8,0–8,3 | Acidification < 7,9';
+    document.getElementById('ph-ref-label').textContent = '8,0–8,3 ✓';
+    document.getElementById('e-ph').min = 6;
+    document.getElementById('e-ph').max = 9;
+  } else {
+    document.getElementById('ph-desc').textContent = 'Lecture pH-mètre ou bandelette (OMS : 6,5 – 8,5)';
+    document.getElementById('ph-ref-label').textContent = '6,5–8,5 ✓';
+    document.getElementById('e-ph').min = 4;
+    document.getElementById('e-ph').max = 9;
+  }
+}
+
+// ══ SOURCE VISUEL ══
+function selSource(source, el) {
+  sourceChoisie = source;
+  document.querySelectorAll('#step2-visuel .eco-btn').forEach(b => b.classList.remove('eco-selected'));
+  el.classList.add('eco-selected');
+
+  const marin = SOURCES_MARINES.includes(source);
+  document.getElementById('marine-visuel-section').style.display = marin ? 'block' : 'none';
+
+  // Reset observations marines si on change de type
+  if (!marin) { visuel.algues = null; visuel.faune = null; }
+
+  // Adapter questions selon source
+  mettreAJourClarteVisuel(source);
+  mettreAJourOdeurVisuel(source);
+  mettreAJourCouleurVisuel(source);
+}
+
+function mettreAJourClarteVisuel(source) {
+  const titre = document.getElementById('v-clarte-titre');
+  if (SOURCES_MARINES.includes(source)) {
+    titre.textContent = '🌊 Comment est la transparence de l\'eau côtière ?';
+  } else {
+    titre.textContent = '🌊 Comment est la clarté de l\'eau ?';
+  }
+}
+
+function mettreAJourCouleurVisuel(source) {
+  const titre = document.getElementById('v-couleur-titre');
+  const grid = document.getElementById('v-couleur-grid');
+  visuel.couleur = null;
+
+  if (SOURCES_MARINES.includes(source)) {
+    titre.textContent = '🎨 Quelle est la couleur de l\'eau côtière ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('couleur','1',this,'ok')"><span class="v-icon">🔵</span><div class="v-label">Bleu clair / vert</div><div class="v-sub">Couleur saine</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','2',this,'ok')"><span class="v-icon">🩵</span><div class="v-label">Turquoise</div><div class="v-sub">Normale en estuaire</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','3',this,'warn')"><span class="v-icon">🟡</span><div class="v-label">Jaune / Brun clair</div><div class="v-sub">Apport sédiments</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','4',this,'bad')"><span class="v-icon">🟤</span><div class="v-label">Gris / Marron foncé</div><div class="v-sub">Pollution grave</div></div>`;
+  } else {
+    titre.textContent = '🎨 Quelle est la couleur de l\'eau ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('couleur','1',this,'ok')"><span class="v-icon">🔵</span><div class="v-label">Incolore</div><div class="v-sub">Transparente</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','2',this,'ok')"><span class="v-icon">🟡</span><div class="v-label">Légèrement jaune</div><div class="v-sub">Teinte dorée</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','3',this,'warn')"><span class="v-icon">🟠</span><div class="v-label">Rouille / Orange</div><div class="v-sub">Couleur fer</div></div>
+      <div class="vis-choice" onclick="selVis('couleur','4',this,'bad')"><span class="v-icon">🟤</span><div class="v-label">Marron / Noire</div><div class="v-sub">Très colorée</div></div>`;
+  }
+}
+
+function mettreAJourOdeurVisuel(source) {
+  const titre = document.getElementById('v-odeur-titre');
+  const grid = document.getElementById('v-odeur-grid');
+  visuel.odeur = null;
+
+  if (source === 'mer' || source === 'estuaire') {
+    titre.textContent = '👃 Quelle odeur vient de l\'eau côtière ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">🌊</span><div class="v-label">Odeur de mer</div><div class="v-sub">Iodée — normale et saine</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Algues légères</div><div class="v-sub">Naturel en côtier</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🐟</span><div class="v-label">Forte odeur poisson</div><div class="v-sub">Décomposition — surveiller</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur chimique</div><div class="v-sub">Hydrocarbures ou rejets</div></div>`;
+  } else if (source === 'robinet') {
+    titre.textContent = '👃 Quelle odeur détectes-tu dans l\'eau du robinet ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune odeur</div><div class="v-sub">Eau neutre</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">🧴</span><div class="v-label">Légère odeur chlore</div><div class="v-sub">Normal — désinfection</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🔵</span><div class="v-label">Forte odeur chlore</div><div class="v-sub">Traitement excessif</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur anormale</div><div class="v-sub">Vase, rouille, égout</div></div>`;
+  } else if (source === 'puits') {
+    titre.textContent = '👃 Est-ce que l\'eau du puits sent quelque chose ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune odeur</div><div class="v-sub">Eau neutre</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Odeur de terre</div><div class="v-sub">Naturel et normal</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🥚</span><div class="v-label">Odeur d'œuf</div><div class="v-sub">Soufre — nappe suspecte</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur forte</div><div class="v-sub">Contamination grave</div></div>`;
+  } else if (source === 'source') {
+    titre.textContent = '👃 Est-ce que la source naturelle sent quelque chose ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune odeur</div><div class="v-sub">Source saine</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Légère végétation</div><div class="v-sub">Naturel</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🍂</span><div class="v-label">Décomposition</div><div class="v-sub">Forêt dégradée en amont</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur chimique</div><div class="v-sub">Source polluée</div></div>`;
+  } else {
+    titre.textContent = '👃 Est-ce que l\'eau du fleuve sent quelque chose ?';
+    grid.innerHTML = `
+      <div class="vis-choice" onclick="selVis('odeur','1',this,'ok')"><span class="v-icon">✅</span><div class="v-label">Aucune odeur</div><div class="v-sub">Eau neutre</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','2',this,'ok')"><span class="v-icon">🌿</span><div class="v-label">Légère odeur</div><div class="v-sub">Terre ou végétation</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','3',this,'warn')"><span class="v-icon">🐟</span><div class="v-label">Odeur de vase</div><div class="v-sub">Poisson ou marécage</div></div>
+      <div class="vis-choice" onclick="selVis('odeur','4',this,'bad')"><span class="v-icon">⚠️</span><div class="v-label">Odeur forte</div><div class="v-sub">Chimique ou égout</div></div>`;
+  }
+}
+
+// ══ SÉLECTION VISUELLE ══
+function selVis(param, val, el, niveau) {
+  visuel[param] = { val: parseInt(val), niveau };
+  el.parentNode.querySelectorAll('.vis-choice').forEach(c => c.classList.remove('sel-ok','sel-warn','sel-bad'));
+  el.classList.add('sel-' + niveau);
+}
+
+// ══ DOTS ══
+function setDot(n, state) {
+  const d = document.getElementById('dot'+n);
+  d.className = 'step-dot ' + state;
+  d.textContent = state === 'done' ? '✓' : n;
+}
+function setLine(n, state) {
+  document.getElementById('line'+n).className = 'step-line ' + (state==='done'?'done':'');
+}
+
+// ══ NIVEAUX DE SCORE ══
+function getNiveau(s) {
+  if (s >= 80) return { classe:'score-excellent', emoji:'🌿', label:'Eau Saine' };
+  if (s >= 55) return { classe:'score-bon', emoji:'💧', label:'Eau Acceptable' };
+  if (s >= 30) return { classe:'score-moyen', emoji:'⚠️', label:'Eau Préoccupante' };
+  return { classe:'score-mauvais', emoji:'🚨', label:'Eau Dangereuse' };
+}
+
+// ══ MESSAGES BIODIVERSITÉ (eau douce + marine) ══
+function getBioMsg(score, source) {
+  const msgs = {
+    fleuve: {
+      80: "Le Fleuve Congo autour de toi est en bonne santé. Les forêts riveraines filtrent naturellement l'eau, les poissons respirent bien. <strong>C'est un trésor fragile à protéger absolument.</strong>",
+      55: "Le fleuve montre des signes de dégradation. Des espèces sensibles commencent à souffrir. La végétation des berges est peut-être partiellement coupée, laissant la terre s'éroder dans l'eau.",
+      30: "Cette eau révèle une nature blessée. La turbidité indique une déforestation des berges — la terre glisse dans le fleuve, les branchies des poissons s'obstruent.",
+      0: "<strong>Signal d'alarme sévère.</strong> Les poissons meurent, les oiseaux fuient. Ce fleuve est en urgence environnementale — et cette eau est dangereuse pour ta santé."
+    },
+    puits: {
+      80: "Ton puits reflète un sol en bonne santé. La nappe phréatique est bien filtrée par les couches géologiques. La biodiversité souterraine fonctionne normalement.",
+      55: "Ton puits montre des signes d'acidification du sol, souvent causée par la déforestation ou l'agriculture intensive à proximité.",
+      30: "L'eau de ce puits révèle une contamination probable de la nappe. Une latrine trop proche, des déchets ou des produits chimiques peuvent être en cause.",
+      0: "<strong>Ce puits est contaminé.</strong> La nappe phréatique est sérieusement polluée. Urgence sanitaire — cette eau est dangereuse."
+    },
+    source: {
+      80: "Cette source naturelle est le signe d'une forêt en excellente santé en amont. Chaque litre a été filtré pendant des années par la végétation. <strong>C'est l'indicateur le plus précieux de la biodiversité forestière.</strong>",
+      55: "Cette source montre de légères perturbations. La déforestation commence probablement à affecter la forêt en amont.",
+      30: "Cette source souffre. La forêt qui la filtre naturellement est dégradée. Des sources disparaissent définitivement chaque année au Congo.",
+      0: "<strong>Cette source est en danger critique.</strong> La destruction de la forêt en amont a supprimé le filtre naturel. Intervention urgente nécessaire."
+    },
+    robinet: {
+      80: "L'eau de la Congolaise des Eaux est conforme aux normes. Cela signifie que le Fleuve Congo en amont de l'usine de Djiri est encore en bon état. <strong>Protéger le fleuve, c'est protéger ton eau du robinet.</strong>",
+      55: "L'eau du robinet montre quelques anomalies. Cela peut indiquer une dégradation du Fleuve Congo en amont, ou une vieille canalisation dans ton quartier.",
+      30: "Cette eau du robinet est préoccupante. La qualité dépend directement du Fleuve Congo capté à Djiri. Une anomalie après traitement révèle une pollution croissante.",
+      0: "<strong>Cette eau du robinet est dangereuse.</strong> Contacte immédiatement la Congolaise des Eaux. Une eau aussi dégradée après traitement révèle une crise grave."
+    },
+    estuaire: {
+      80: "L'estuaire est en bonne santé. La mangrove qui borde ses rives fonctionne comme un filtre naturel extraordinaire — elle protège les nurseries de poissons et stabilise les berges contre l'érosion. <strong>Une mangrove saine, c'est des générations de pêcheurs protégées.</strong>",
+      55: "L'estuaire montre des signes de perturbation. La salinité ou la turbidité indique une pression sur les mangroves. Les juvéniles de poissons — qui grandissent ici avant de rejoindre la mer — sont affectés.",
+      30: "Cet estuaire souffre. La dégradation des mangroves laisse les berges nues face à l'érosion. Les frayères sont détruites. <strong>Moins de mangroves = moins de poissons pour les générations à venir.</strong>",
+      0: "<strong>Urgence écologique.</strong> Cet estuaire est gravement pollué. Les mangroves meurent, les espèces fuient. Ce que le fleuve apporte à la mer est une menace pour tout l'écosystème côtier."
+    },
+    mer: {
+      80: "L'eau côtière atlantique est saine. Les récifs rocheux et herbiers marins qui bordent la côte congolaise abritent une biodiversité remarquable — mérous, barracudas, tortues marines. <strong>Cette eau propre est un bien commun à protéger.</strong>",
+      55: "L'eau côtière montre des signes de pression. L'acidification, la hausse de température ou les apports en nutriments depuis le fleuve commencent à stresser les espèces marines. Les coraux et les herbiers sont les premiers à souffrir.",
+      30: "Cette eau côtière est en alerte. La pollution — peut-être des hydrocarbures, des déchets ou des effluents industriels — touche directement les espèces qui vivent ici. Les pêcheurs artisanaux verront leurs captures diminuer.",
+      0: "<strong>Urgence marine.</strong> Cette eau est dangereuse pour la faune et pour l'homme. Les poissons morts, la couleur anormale ou l'odeur chimique signalent une pollution grave d'origine industrielle ou accidentelle."
+    }
+  };
+  const eco = msgs[source] || msgs.fleuve;
+  if (score >= 80) return eco[80];
+  if (score >= 55) return eco[55];
+  if (score >= 30) return eco[30];
+  return eco[0];
+}
+
+// ══ MESSAGE CHAÎNE FLEUVE → MER (uniquement pour sources marines) ══
+function getChaineMsg(score, source) {
+  if (!SOURCES_MARINES.includes(source)) return null;
+  if (score >= 80) return "🌿 Le Fleuve Congo, en transportant des eaux encore propres jusqu'à l'Atlantique, nourrit en nutriments les eaux côtières de façon équilibrée. Cette continuité écologique fleuve-mer est unique en Afrique centrale.";
+  if (score >= 55) return "⚠️ Les perturbations observées ici ont une origine continentale : la déforestation du bassin du Congo dégrade la qualité de l'eau bien avant qu'elle n'atteigne la mer. Surveiller la mer, c'est aussi surveiller la forêt.";
+  if (score >= 30) return "🚨 La pollution que tu observes ici peut venir de loin. Le Fleuve Congo transporte pendant des milliers de kilomètres ce que les hommes y rejettent en amont. Ce que Brazzaville fait au fleuve, la mer le reçoit.";
+  return "🆘 Cette pollution côtière grave peut être liée à des rejets industriels locaux (hydrocarbures, Pointe-Noire) ou à des apports du fleuve. Une pollution en mer traverse les frontières — elle est le signal d'une crise de bassin versant.";
+}
+
+function getConseil(score, source) {
+  const marin = SOURCES_MARINES.includes(source);
+  if (marin) {
+    if (score >= 80) return '✅ Eau côtière saine. Continue à observer et à signaler toute anomalie aux autorités portuaires ou à Renatura Congo. Protège les mangroves et évite tout rejet en mer.';
+    if (score >= 55) return '⚠️ Surveille l\'évolution. Signale l\'anomalie à Renatura Congo ou à la Direction Générale de l\'Environnement. Évite la consommation de poissons de cette zone.';
+    if (score >= 30) return '🚨 Ne consomme pas les poissons ou fruits de mer de cette zone. Alerte immédiatement les autorités locales et Renatura Congo.';
+    return '🆘 Urgence marine. Contacte immédiatement la protection civile, les autorités portuaires et Renatura Congo. Ne t\'approche pas de cette eau.';
+  }
+  const r = source === 'robinet';
+  if (score >= 80) return r ? '✅ Eau conforme. Laisse couler 1-2 min après une coupure. Signale toute anomalie à la Congolaise des Eaux.' : '✅ Protège cette eau ! Évite tout déchet ou produit chimique à proximité. Une désinfection simple reste recommandée avant consommation.';
+  if (score >= 55) return r ? '⚠️ Signale cette anomalie à la Congolaise des Eaux. Laisse couler 2-3 minutes avant usage. Fais bouillir si tu as un doute.' : '⚠️ Ne consomme pas sans traitement. Fais bouillir 10 minutes minimum.';
+  if (score >= 30) return r ? '🚨 Contacte immédiatement la Congolaise des Eaux. N\'utilise pas cette eau pour boire ou cuisiner.' : '🚨 Eau impropre à la consommation. Cherche une source alternative et alerte ton quartier.';
+  return r ? '🆘 Urgence — Contacte la Congolaise des Eaux immédiatement. Risque sanitaire grave.' : '🆘 N\'utilise pas cette eau. Danger immédiat. Contacte les services de santé locaux.';
+}
+
+const ecoNoms = {
+  fleuve:'🏞️ Fleuve', puits:'🪣 Puits', source:'⛲ Source',
+  robinet:'🚰 Robinet', estuaire:'🌊 Estuaire', mer:'🐟 Côte / Mer'
+};
+
+// ══ SCORING EXPERT ══
+function analyserExpert() {
+  if (!sourceExpert) { alert('Veuillez choisir la source de l\'eau.'); return; }
+  const turb = parseFloat(document.getElementById('e-turb').value);
+  const odeurVal = document.getElementById('e-odeur').value;
+  const ph = parseFloat(document.getElementById('e-ph').value);
+  const temp = parseFloat(document.getElementById('e-temp').value);
+  if (!odeurVal) { alert('Veuillez sélectionner l\'odeur.'); return; }
+
+  const marin = SOURCES_MARINES.includes(sourceExpert);
+  const odeur = parseInt(odeurVal);
+  let details = [];
+  let total = 0;
+
+  if (marin) {
+    const alguesVal = document.getElementById('e-algues').value;
+    if (!alguesVal) { alert('Veuillez renseigner la présence d\'algues.'); return; }
+
+    const salinite = parseFloat(document.getElementById('e-salinite').value);
+    const tempMer = parseFloat(document.getElementById('e-temp-mer').value);
+    const algues = parseInt(alguesVal);
+
+    // Scoring marin adapté
+    const sTurb = turb<=5?25:turb<=15?18:turb<=40?10:2;
+    // pH marin : référence 8.0–8.3. < 7.9 = acidification
+    const sPH = (ph>=8.0&&ph<=8.3)?25:(ph>=7.8&&ph<=8.5)?18:(ph>=7.5)?10:3;
+    // Salinité : mer ouverte ~35, estuaire variable
+    const sSal = sourceExpert==='estuaire'
+      ? (salinite>=0.5&&salinite<=25)?25:(salinite<0.5||salinite>30)?10:18
+      : (salinite>=30&&salinite<=38)?25:(salinite>=25)?15:5;
+    const sAlgues = [0,25,18,8,2][algues]||10;
+    total = sTurb + sPH + sSal + sAlgues;
+
+    details = [
+      {emoji:'🌊',label:'Turbidité',val:turb+' NTU',score:sTurb},
+      {emoji:'⚗️',label:'pH marin',val:ph.toFixed(1),score:sPH},
+      {emoji:'🧂',label:'Salinité',val:salinite+'‰',score:sSal},
+      {emoji:'🐚',label:'Algues',val:['','Aucune','Légères','Tapis','Bloom'][algues],score:sAlgues},
+    ];
+    afficherResultat(total, details, '🔬 Mesures terrain — Eau marine', false, sourceExpert, true);
+  } else {
+    const sTurb = turb<=5?25:turb<=15?18:turb<=40?10:2;
+    const sOdeur = [0,25,20,10,2][odeur]||10;
+    const sPH = (ph>=6.5&&ph<=8.5)?25:(ph>=6||ph<=9)?15:5;
+    const sTemp = temp<=28?25:temp<=32?18:temp<=36?10:3;
+    total = sTurb+sOdeur+sPH+sTemp;
+
+    const sel = document.getElementById('e-odeur');
+    const odeurLabel = sel.options[sel.selectedIndex].text.replace(/^[^\s]+ /,'');
+    details = [
+      {emoji:'🌊',label:'Turbidité',val:turb+' NTU',score:sTurb},
+      {emoji:'👃',label:'Odeur',val:odeurLabel,score:sOdeur},
+      {emoji:'⚗️',label:'pH',val:ph.toFixed(1),score:sPH},
+      {emoji:'🌡️',label:'Température',val:temp+'°C',score:sTemp},
+    ];
+    afficherResultat(total, details, '🔬 Mesures terrain — Référence OMS', false, sourceExpert, false);
+  }
+}
+
+// ══ SCORING VISUEL ══
+function analyserVisuel() {
+  if (!sourceChoisie) { alert('Choisis d\'abord la source d\'eau.'); return; }
+  const marin = SOURCES_MARINES.includes(sourceChoisie);
+
+  // Vérification champs obligatoires
+  const obligatoires = ['clarte','odeur','depot','couleur'];
+  if (marin) { obligatoires.push('algues','faune'); }
+  const manquants = obligatoires.filter(k => !visuel[k]);
+  if (manquants.length > 0) { alert('Réponds à toutes les questions visuelles.'); return; }
+
+  let total, details;
+
+  if (marin) {
+    const sC = [0,25,18,10,2][visuel.clarte.val];
+    const sO = [0,25,18,10,2][visuel.odeur.val];
+    const sA = [0,25,18,8,2][visuel.algues.val];
+    const sF = [0,25,20,8,0][visuel.faune.val];
+    total = sC+sO+sA+sF;
+    details = [
+      {emoji:'🌊',label:'Transparence',val:['','Très claire 💎','Légèrement trouble 🥛','Trouble ☁️','Très trouble 🟤'][visuel.clarte.val],score:sC},
+      {emoji:'👃',label:'Odeur',val:['','Normale 🌊','Légère algues 🌿','Forte poisson 🐟','Chimique ⚠️'][visuel.odeur.val],score:sO},
+      {emoji:'🐚',label:'Algues',val:['','Aucune ✅','Légères 🌿','Tapis 🟢','Bloom 🔴'][visuel.algues.val],score:sA},
+      {emoji:'🐠',label:'Faune',val:['','Poissons 🐠','Crustacés 🦀','Déchets 🛢️','Morts 💀'][visuel.faune.val],score:sF},
+    ];
+    afficherResultat(total, details, '👁️ Observation visuelle — Eau marine', true, sourceChoisie, true);
+  } else {
+    const sC = [0,25,18,10,2][visuel.clarte.val];
+    const sO = [0,25,18,10,2][visuel.odeur.val];
+    const sD = [0,25,20,12,2][visuel.depot.val];
+    const sCol = [0,25,20,10,2][visuel.couleur.val];
+    total = sC+sO+sD+sCol;
+    details = [
+      {emoji:'🌊',label:'Clarté',val:['','Très claire 💎','Légèrement trouble 🥛','Trouble ☁️','Très trouble 🟤'][visuel.clarte.val],score:sC},
+      {emoji:'👃',label:'Odeur',val:['','Aucune ✅','Légère 🌿','Modérée ⚠️','Forte 🚨'][visuel.odeur.val],score:sO},
+      {emoji:'🫙',label:'Dépôt',val:['','Aucun 🫙','Léger 🌫️','Visible 🪨','Important 💀'][visuel.depot.val],score:sD},
+      {emoji:'🎨',label:'Couleur',val:['','Incolore 🔵','Légèrement jaune 🟡','Rouille 🟠','Marron/Noire 🟤'][visuel.couleur.val],score:sCol},
+    ];
+    afficherResultat(total, details, '👁️ Observation visuelle — Sans matériel', true, sourceChoisie, false);
+  }
+}
+
+// ══ AFFICHAGE RÉSULTAT ══
+function afficherResultat(total, details, modeLabel, isVisuel, source, isMarin) {
+  setDot(2,'done'); setDot(3,'active'); setLine(2,'done');
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('resultat').style.display = 'none';
+
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+    const n = getNiveau(total);
+
+    const scoreCard = document.getElementById('score-card');
+    scoreCard.className = 'score-card '+n.classe;
+    document.getElementById('mode-tag').textContent = modeLabel;
+
+    const ecoTag = document.getElementById('eco-tag');
+    ecoTag.textContent = ecoNoms[source]||'';
+    ecoTag.className = 'eco-tag' + (isMarin ? ' marine' : '');
+    ecoTag.style.display = 'inline-block';
+
+    document.getElementById('score-emoji').textContent = n.emoji;
+    document.getElementById('score-label').textContent = n.label;
+    document.getElementById('score-num').textContent = total;
+    document.getElementById('score-sub').textContent = isMarin
+      ? 'Score santé marine / 100' : 'Score santé environnementale / 100';
+
+    const jaugeBar = document.getElementById('jauge-bar');
+    jaugeBar.className = 'jauge-bar' + (isMarin ? ' marine' : '');
+    setTimeout(()=>{ jaugeBar.style.width=total+'%'; },100);
+
+    document.getElementById('details-grid').innerHTML = details.map(d => {
+      const pct = d.score/25;
+      const st = pct>=0.8?{t:'Bon ✅',c:'#2ecc71'}:pct>=0.5?{t:'Moyen ⚠️',c:'#e67e22'}:{t:'Préoccupant 🚨',c:'#c0392b'};
+      return `<div class="detail-item"><div class="d-emoji">${d.emoji}</div><div class="d-label">${d.label}</div><div class="d-val">${d.val}</div><div class="d-status" style="color:${st.c}">${st.t}</div></div>`;
+    }).join('');
+
+    // Note de précision — visible si mode visuel
+    const note = document.getElementById('precision-note');
+    if (isVisuel) {
+      note.style.display = 'block';
+      note.textContent = '📌 Évaluation basée sur l\'observation visuelle sans instrument de mesure. Les résultats sont indicatifs. Pour un diagnostic précis, utilise un pH-mètre, turbidimètre ou consulte un technicien de l\'eau.';
+    } else {
+      note.style.display = 'none';
+    }
+
+    // Bio card
+    const bioCard = document.getElementById('bio-card');
+    bioCard.className = 'bio-card' + (isMarin ? ' marine' : '');
+    document.getElementById('bio-titre').textContent = isMarin
+      ? '🌊 Ce que ton eau dit à la biodiversité marine' : '🌿 Ce que ton eau dit à la biodiversité';
+    document.getElementById('bio-message').innerHTML = getBioMsg(total, source);
+
+    // Chaîne fleuve → mer (uniquement pour sources marines)
+    const chaineCard = document.getElementById('chaine-card');
+    const chaineMsg = getChaineMsg(total, source);
+    if (chaineMsg) {
+      chaineCard.style.display = 'block';
+      document.getElementById('chaine-message').textContent = chaineMsg;
+    } else {
+      chaineCard.style.display = 'none';
+    }
+
+    document.getElementById('conseil-message').innerHTML = getConseil(total, source);
+    document.getElementById('resultat').style.display = 'block';
+    document.getElementById('resultat').scrollIntoView({behavior:'smooth',block:'start'});
+
+    incrementCounter();
+    window._score=total; window._niveau=n.label; window._mode=isVisuel?'visuel':'expert'; window._source=source;
+  }, 1200);
+}
+
+// ══ PARTAGE ══
+function partagerWA() {
+  const s=window._score||'?',n=window._niveau||'',src=ecoNoms[window._source]||'';
+  const m=window._mode==='visuel'?'(observation)':'(mesures terrain)';
+  window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(`💧 *EAU TÉMOIN* — J'ai analysé mon eau !\n\n🏆 Score : ${s}/100 — ${n} ${m}\n📍 Source : ${src}\n\n🌿 Mon eau révèle l'état de ma biodiversité locale.\n\nTeste toi aussi → ${window.location.href}`));
+}
+function partagerFB() {
+  window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(window.location.href));
+}
+
+// ══ RÉINITIALISER ══
+function reinitialiser() {
+  modeChoisi=null; sourceChoisie=null; sourceExpert=null;
+  visuel={clarte:null,odeur:null,depot:null,couleur:null,algues:null,faune:null};
+  ['step2-expert','step2-visuel'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  ['btn-expert-go','btn-visuel-go'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  document.getElementById('resultat').style.display='none';
+  document.getElementById('marine-expert-section').style.display='none';
+  document.getElementById('marine-visuel-section').style.display='none';
+  document.querySelectorAll('.sel-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.eco-btn').forEach(b=>b.classList.remove('eco-selected'));
+  document.querySelectorAll('.vis-choice').forEach(c=>c.classList.remove('sel-ok','sel-warn','sel-bad'));
+  // Reset pH labels
+  document.getElementById('ph-desc').textContent = 'Lecture pH-mètre ou bandelette (OMS : 6,5 – 8,5)';
+  document.getElementById('ph-ref-label').textContent = '6,5–8,5 ✓';
+  setDot(1,'active'); setDot(2,''); setDot(3,'');
+  document.getElementById('dot2').className='step-dot'; document.getElementById('dot2').textContent='2';
+  document.getElementById('dot3').className='step-dot'; document.getElementById('dot3').textContent='3';
+  setLine(1,''); setLine(2,'');
+  // Reset compteur journalier (garde le total de session)
+  testCount = 0;
+  document.getElementById('test-count').textContent = '0';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
